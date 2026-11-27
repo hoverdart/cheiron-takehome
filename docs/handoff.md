@@ -8,3 +8,12 @@ The commit introducing this file freezes public schema 1.0 and plan schema 1. Th
 - `uv run --project backend --no-sync ruff check backend/app scripts` and `cd backend && uv run --no-sync mypy` passed.
 - Four in-process checks passed for liveness, OpenAPI, invalid input and the scaffold's explicitly unavailable query path. External-boundary checks used ClinicalTrials.gov v2 directly. No live model or completed backend execution was tested in this milestone.
 - Next stage implements the compiler, cursor traversal, normalized records, analytics and provider without changes to the wire shapes.
+
+## Registry retrieval and normalization · November 27, 2026
+
+The commit for this milestone adds `backend/app/registry.py` and `backend/app/studies.py`. The v1 schemas and injection interfaces are unchanged. The compiler builds the verified projection, quotes validated terms, and supplies typed whole-year and study-type constraints. The client checks cursor progression, unique totals, conflicting duplicates, byte budgets and bounded retries. Normalization preserves registry values at exact JSON Pointers.
+
+- Ruff and mypy passed. An offline HTTP transport smoke replayed the two captured pages with a four-record terminal envelope and rejected a repeated cursor.
+- The production client retrieved all **7 records over 4 pages** for a quoted Pancreatic Cancer search with status RECRUITING and start years 1990–2005. The registry version matched before and after traversal.
+- OpenAI model metadata returned HTTP 200 for `gpt-4.1-mini`. The dated snapshot alias returned HTTP 404. No structured completion was attempted in this milestone.
+- Next stage adds deterministic tables, graphs and citation limits. Independent tests are still pending.
