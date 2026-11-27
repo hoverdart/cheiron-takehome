@@ -47,3 +47,12 @@ Ruff, mypy and the endpoint smoke script passed. Six additional in-process HTTP 
 The first post-pacing live trend returned HTTP 200. The scope audit rejected it because the planner inferred actual dates and an upper bound from the word “started.” The planner instructions now explicitly interpret generic start-date language as recorded dates, preserve open-ended years and leave study type unset unless the request specifies it. The trend example spells out the estimate convention. The audit retains strict expected scope checks.
 
 Ruff, mypy and the synthetic smoke checks passed. A real planner-only check returned the expected operation, dimension, date mode and cohort scopes for the original trend wording and all five capture prompts. Live service capture and citation replay are the next gate.
+
+## Live examples and candidate handoff · November 27, 2026
+
+The five manifests and JSON pairs were captured against service commit `07e500d` using `gpt-4.1-mini` and registry v2.0.5 at index timestamp `2026-11-27T10:00:05`.
+
+- `PYTHONPATH=backend uv run --project backend --no-sync python scripts/run_examples.py --base-url http://127.0.0.1:8766 --raw-dir /tmp/cheiron-example-raw` returned five HTTP 200 responses. Replaying all six cohort searches verified **2,192 citation instances** and **10,450 exact field values**. The start-year example consumed three pages and the comparison consumed two and one. The manifest includes request/response links, byte sizes, hashes, candidate and eligible totals, and page counts.
+- A separate live drug–drug request for 2025 interventional melanoma studies returned 39 nodes and 64 edges. Registry replay verified 117 citation instances and 838 exact values. A same-arm administration request returned HTTP 422 `AMBIGUOUS_QUERY`.
+- An additional injected-boundary check passed for the concurrent query cap, cancellation of in-flight work, liveness under load, empty successful responses and recovery of admission slots.
+- Claude's independent tests and report were absent from this checkout. The engineering smoke suite, known planner corrections and live audits are recorded here. Independent review and candidate review remain open.

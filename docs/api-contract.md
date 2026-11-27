@@ -46,3 +46,11 @@ Errors use `{"error":{"code":…,"message":…,"request_id":…,"clarification":
 ## Implementation handoff
 
 The planner protocol receives the typed request, a UTC reference year and nullable repair feedback. Its candidate is validated against `Plan` and semantic rules before retrieval. The registry protocol returns complete raw projected study objects, page count and first-page total, or raises a typed service error. Inject either boundary using `app.main.create_app(planner=…, registry=…)`. External callers use the natural-language endpoint.
+
+## Planner shape and default ordering
+
+The planner emits `plan_version="1"` and `metric="distinct_study_count"`. Aggregate plans choose one `dimension`. Compare plans also give two or three distinct labeled cohort definitions. Network plans select `sponsor_drug` or `drug_drug` and may set `min_edge_weight` from 1–100. The default threshold is 1. Each plan can apply shared filters. Plans that need clarification or request unsupported analysis produce a typed error before retrieval.
+
+Time series sort by ascending year. Country tables default to descending study count. Other tables default to ascending category, with standard ordinal phase ordering. An explicit `limit` from 1–100 restricts displayed table categories after aggregation. Time series and networks have separate display rules and do not accept that limit.
+
+`meta.cohorts[].studies_fetched` includes repeated records on the cursor chain. `registry_total` and `unique_studies` count unique search matches before local eligibility checks. `eligible_studies` counts the surviving candidates. `missing_dimension` counts eligible studies with no extractable bucket or graph relationship. See [budgets and retry rules](architecture.md#operational-limits).
