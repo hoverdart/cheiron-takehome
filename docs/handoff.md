@@ -26,3 +26,12 @@ The analytics commit adds a shared dimension registry, tabular aggregation, two 
 - Seven in-process smoke cases matched manually calculated outputs for phase overlap, explicit-year zero fill, both site recruitment modes, cohort comparison, and both network variants.
 - Every tabular citation pointer in those cases resolved to its exact input value. The cases used synthetic records and did not verify the live query endpoint.
 - Next stage connects structured planning, query orchestration and request budgets. Independent tests remain pending.
+
+## End-to-end query service · November 27, 2026
+
+This milestone connects the OpenAI Structured Outputs planner, semantic filter intersection, the registry and analytics through `POST /api/v1/query`. It adds cancellation, body and result limits, bounded query concurrency and typed failures. The generated HTTP and planner schemas were regenerated and matched the frozen artifacts.
+
+- `uv run --project backend --no-sync ruff check backend/app scripts` and `cd backend && uv run --no-sync mypy` passed.
+- `PYTHONPATH=backend uv run --project backend --no-sync python scripts/check_smoke.py` passed eight synthetic chart/repair cases, six error cases and liveness. It verifies pointer values for tables and graphs and exercises duplicate IDs, overlap, both recruitment modes, date precision and year zero fill.
+- Uvicorn returned HTTP 200 for a live natural-language pancreatic cancer phase distribution. It used `gpt-4.1-mini`, a complete 265-record candidate set over three pages, and produced a 173,034-byte citation-bearing response.
+- Next stage captures the five audited live outputs, completes documentation and verifies clean packaging. Independent tests and the validation report remain with Claude.
