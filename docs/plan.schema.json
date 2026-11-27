@@ -1,0 +1,329 @@
+{
+  "$defs": {
+    "CohortPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "filters": {
+          "$ref": "#/$defs/Filters"
+        },
+        "label": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "CohortPlan",
+      "type": "object"
+    },
+    "Filters": {
+      "additionalProperties": false,
+      "properties": {
+        "condition": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Condition"
+        },
+        "country": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Country"
+        },
+        "drug_name": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Drug Name"
+        },
+        "end_year": {
+          "anyOf": [
+            {
+              "maximum": 2100,
+              "minimum": 1900,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Year"
+        },
+        "phases": {
+          "items": {
+            "enum": [
+              "EARLY_PHASE1",
+              "PHASE1",
+              "PHASE2",
+              "PHASE3",
+              "PHASE4",
+              "NA"
+            ],
+            "type": "string"
+          },
+          "maxItems": 6,
+          "title": "Phases",
+          "type": "array"
+        },
+        "sponsor": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sponsor"
+        },
+        "start_year": {
+          "anyOf": [
+            {
+              "maximum": 2100,
+              "minimum": 1900,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start Year"
+        },
+        "statuses": {
+          "items": {
+            "enum": [
+              "ACTIVE_NOT_RECRUITING",
+              "COMPLETED",
+              "ENROLLING_BY_INVITATION",
+              "NOT_YET_RECRUITING",
+              "RECRUITING",
+              "SUSPENDED",
+              "TERMINATED",
+              "WITHDRAWN",
+              "AVAILABLE",
+              "NO_LONGER_AVAILABLE",
+              "TEMPORARILY_NOT_AVAILABLE",
+              "APPROVED_FOR_MARKETING",
+              "WITHHELD",
+              "UNKNOWN"
+            ],
+            "type": "string"
+          },
+          "maxItems": 14,
+          "title": "Statuses",
+          "type": "array"
+        },
+        "study_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "INTERVENTIONAL",
+                "OBSERVATIONAL",
+                "EXPANDED_ACCESS"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Study Type"
+        }
+      },
+      "title": "Filters",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "clarification": {
+      "anyOf": [
+        {
+          "maxLength": 160,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Clarification"
+    },
+    "cohorts": {
+      "items": {
+        "$ref": "#/$defs/CohortPlan"
+      },
+      "maxItems": 3,
+      "title": "Cohorts",
+      "type": "array"
+    },
+    "date_mode": {
+      "default": "recorded",
+      "enum": [
+        "recorded",
+        "actual"
+      ],
+      "title": "Date Mode",
+      "type": "string"
+    },
+    "dimension": {
+      "anyOf": [
+        {
+          "enum": [
+            "all",
+            "start_year",
+            "phase",
+            "intervention_type",
+            "lead_sponsor_class",
+            "lead_sponsor",
+            "country",
+            "overall_status",
+            "study_type",
+            "drug_name"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Dimension"
+    },
+    "filters": {
+      "$ref": "#/$defs/Filters"
+    },
+    "limit": {
+      "anyOf": [
+        {
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Limit"
+    },
+    "location_mode": {
+      "default": "any_site",
+      "enum": [
+        "any_site",
+        "recruiting_site"
+      ],
+      "title": "Location Mode",
+      "type": "string"
+    },
+    "metric": {
+      "const": "distinct_study_count",
+      "default": "distinct_study_count",
+      "title": "Metric",
+      "type": "string"
+    },
+    "min_edge_weight": {
+      "anyOf": [
+        {
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Min Edge Weight"
+    },
+    "network": {
+      "anyOf": [
+        {
+          "enum": [
+            "sponsor_drug",
+            "drug_drug"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Network"
+    },
+    "operation": {
+      "enum": [
+        "aggregate",
+        "compare",
+        "network",
+        "clarify",
+        "unsupported"
+      ],
+      "title": "Operation",
+      "type": "string"
+    },
+    "plan_version": {
+      "const": "1",
+      "default": "1",
+      "title": "Plan Version",
+      "type": "string"
+    },
+    "sort": {
+      "anyOf": [
+        {
+          "enum": [
+            "category_asc",
+            "count_desc"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Sort"
+    }
+  },
+  "required": [
+    "operation"
+  ],
+  "title": "Plan",
+  "type": "object"
+}
