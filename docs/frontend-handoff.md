@@ -25,3 +25,7 @@ Impeccable 4.8.2 was used for direction, craft review, detector evidence, and a 
 The source detector reported zero findings. The Chrome overlay flagged the bordered Chart/Data switch inside the result surface and compact SVG graph labels. The switch groups two mutually exclusive views. Long labels can truncate or be suppressed to avoid collisions. Full names and evidence are available in Data. At 375 px, short screens may need to scroll to the first plotted mark. The browser host was unavailable to the reviewers, so the detector used a fresh Chrome/Playwright session and the design reviewer checked six captures and source. Detector servers were stopped after review.
 
 Local captures are in `.impeccable/review/`. Run `npm run test:browser` to recreate the viewport captures in Playwright test output.
+
+## Clean checkout
+
+A fresh clone of `54d6f14` ran `npm ci`, regenerated identical OpenAPI types, and passed lint, the six unit tests, typecheck and production build. Chrome opened the compiled recording, Data view and source drawer from a Vite preview, with zero page errors. The temporary preview was stopped. The macOS install emitted a nonblocking npm notice about the optional `fsevents` script. The existing local dev preview remains available for inspection.
