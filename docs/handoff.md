@@ -41,3 +41,9 @@ This milestone connects the OpenAI Structured Outputs planner, semantic filter i
 The first example attempt received repeated upstream HTTP 429 responses late in the 100-record cursor chain. The API returned a typed failure without a chart. A direct 500-record projection probe returned HTTP 200, 1,297,490 bytes and a continuation cursor. The production default now uses 500-record pages, shares a 500 ms request interval across a process, and applies a shared backoff when the registry rate-limits. This changes no schema or completeness rule.
 
 Ruff, mypy and the endpoint smoke script passed. Six additional in-process HTTP transport checks passed for 429 recovery, 503 recovery, no retry after 400, disagreement with the initial total, the unique-study cap and the page cap.
+
+## Recorded date interpretation · November 27, 2026
+
+The first post-pacing live trend returned HTTP 200. The scope audit rejected it because the planner inferred actual dates and an upper bound from the word “started.” The planner instructions now explicitly interpret generic start-date language as recorded dates, preserve open-ended years and leave study type unset unless the request specifies it. The trend example spells out the estimate convention. The audit retains strict expected scope checks.
+
+Ruff, mypy and the synthetic smoke checks passed. A real planner-only check returned the expected operation, dimension, date mode and cohort scopes for the original trend wording and all five capture prompts. Live service capture and citation replay are the next gate.

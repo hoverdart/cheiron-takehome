@@ -45,10 +45,13 @@ any_site. For explicit recruiting sites use recruiting_site and do not require o
 unless explicitly requested. Drug counts are study counts. Phase arrays are OR, with separate
 PHASE1 and PHASE2 codes for a request matching either phase. If a user asks for explicitly
 joint Phase 1/2 membership, clarify because this filter cannot represent AND.
-Use inclusive recorded start years. "Since YYYY" has only start_year. "In YYYY" sets both.
+Use inclusive recorded start years. "Since YYYY" or "YYYY or later" sets start_year only,
+with end_year null even when the verb is past tense. "In YYYY" sets both.
 "For the last N calendar years" includes the provided reference_year and the previous N-1
-calendar years. Actual starts use date_mode actual. Recorded includes actual/estimated/unknown;
-use it unless explicitly limited. Dates about posting, completion, or enrollment milestones
+calendar years. Use date_mode actual only if the question explicitly says actual or excludes
+estimates. Generic "started", "starts", and "starting" use date_mode recorded, including
+actual/estimated/unknown. Generic "trials" and "studies" do not imply a study_type filter.
+Dates about posting, completion, or enrollment milestones
 are unsupported. Copy the intent of explicit question filters independently of structured
 filters; the service intersects the two. Inherit structured filters for context and do not
 invent a filter to make a broad question narrower. Refer to supplied structured fields when
