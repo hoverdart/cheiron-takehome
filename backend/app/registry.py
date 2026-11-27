@@ -17,6 +17,7 @@ from .schemas.request import Filters, literal_term
 from .schemas.response import NctId
 
 BASE_URL = "https://clinicaltrials.gov/api/v2"
+PAGE_SIZE = 500
 FIELDS = (
     "NCTId,BriefTitle,StartDateStruct,OverallStatus,Phase,StudyType,Condition,"
     "Intervention,LeadSponsor,LocationCountry,LocationStatus"
@@ -27,12 +28,13 @@ JSON_OBJECT = TypeAdapter(dict[str, JsonValue])
 
 @dataclass(frozen=True)
 class RegistryLimits:
-    page_size: int = 100
+    page_size: int = PAGE_SIZE
     max_pages: int = 50
     max_studies: int = 5_000
     max_page_bytes: int = 4 * 1024 * 1024
     max_cohort_bytes: int = 12 * 1024 * 1024
     attempts: int = 3
+    min_request_interval: float = 0.5
 
 
 DEFAULT_REGISTRY_LIMITS = RegistryLimits()
@@ -46,7 +48,7 @@ def registry_error(message: str) -> ServiceError:
     return ServiceError(502, "REGISTRY_ERROR", message)
 
 
-def compile_search(filters: Filters, *, page_size: int = 100) -> dict[str, str | int]:
+def compile_search(filters: Filters, *, page_size: int = PAGE_SIZE) -> dict[str, str | int]:
     """Serialize validated names as phrases and build expressions from typed values only."""
     params: dict[str, str | int] = {"fields": FIELDS, "pageSize": page_size, "countTotal": "true"}
     for field, term in (
@@ -81,7 +83,7 @@ def record_id(record: dict[str, JsonValue]) -> str:
         raise registry_error("A registry study has an invalid or missing NCT ID.") from None
 
 
-def retry_delay(attempt: int, retry_after: str | None) -> float:
+def retry_delay(attempt: int, retry_after: str | None, *, rate_limited: bool = False) -> float:
     """Interpret either standard Retry-After representation, with a jittered fallback."""
     if retry_after:
         try:
@@ -94,7 +96,12 @@ def retry_delay(attempt: int, retry_after: str | None) -> float:
                 return max(0.0, (retry_at - datetime.now(UTC)).total_seconds())
             except (TypeError, ValueError, OverflowError):
                 pass
-    return float(2**attempt) * random.uniform(0.15, 0.30)
+    lower, upper = (3.0, 4.0) if rate_limited else (0.15, 0.30)
+    return float(2**attempt) * random.uniform(lower, upper)
+
+
+def invalid_json_constant(_token: str) -> None:
+    raise ValueError("The registry response contains a non-JSON numeric constant.")
 
 
 class ClinicalTrialsClient:
@@ -105,6 +112,25 @@ class ClinicalTrialsClient:
     ) -> None:
         self.http = http
         self.limits = limits
+        self.request_gate = asyncio.Lock()
+        self.next_request_at = 0.0
+
+    async def _pace(self) -> None:
+        """Share the registry request rate across concurrent searches in this process."""
+        loop = asyncio.get_running_loop()
+        while True:
+            async with self.request_gate:
+                current = loop.time()
+                remaining = self.next_request_at - current
+                if remaining <= 0:
+                    self.next_request_at = current + self.limits.min_request_interval
+                    return
+            await asyncio.sleep(remaining)
+
+    async def _defer_requests(self, delay: float) -> None:
+        async with self.request_gate:
+            earliest = asyncio.get_running_loop().time() + delay
+            self.next_request_at = max(self.next_request_at, earliest)
 
     async def _get(
         self, endpoint: str, params: dict[str, str | int], byte_limit: int
@@ -112,6 +138,7 @@ class ClinicalTrialsClient:
         for attempt in range(self.limits.attempts):
             delay: float | None = None
             try:
+                await self._pace()
                 async with self.http.stream(
                     "GET",
                     BASE_URL + endpoint,
@@ -121,7 +148,15 @@ class ClinicalTrialsClient:
                 ) as response:
                     status = response.status_code
                     if status == 429 or 500 <= status < 600:
-                        delay = retry_delay(attempt, response.headers.get("Retry-After"))
+                        delay = retry_delay(
+                            attempt, response.headers.get("Retry-After"), rate_limited=status == 429
+                        )
+                        if status == 429:
+                            await self._defer_requests(delay)
+                        if attempt + 1 == self.limits.attempts:
+                            raise registry_error(
+                                f"The registry remained unavailable after retrying (HTTP {status})."
+                            )
                     elif status != 200:
                         raise registry_error(f"The registry rejected the search (HTTP {status}).")
                     else:
@@ -134,7 +169,7 @@ class ClinicalTrialsClient:
                                 raise scope_error("The registry response exceeds the byte budget.")
                             body.extend(chunk)
                         try:
-                            document = json.loads(body)
+                            document = json.loads(body, parse_constant=invalid_json_constant)
                         except (ValueError, RecursionError):
                             raise registry_error("The registry returned malformed JSON.") from None
                         if not isinstance(document, dict):

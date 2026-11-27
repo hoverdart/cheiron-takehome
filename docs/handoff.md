@@ -35,3 +35,9 @@ This milestone connects the OpenAI Structured Outputs planner, semantic filter i
 - `PYTHONPATH=backend uv run --project backend --no-sync python scripts/check_smoke.py` passed eight synthetic chart/repair cases, six error cases and liveness. It verifies pointer values for tables and graphs and exercises duplicate IDs, overlap, both recruitment modes, date precision and year zero fill.
 - Uvicorn returned HTTP 200 for a live natural-language pancreatic cancer phase distribution. It used `gpt-4.1-mini`, a complete 265-record candidate set over three pages, and produced a 173,034-byte citation-bearing response.
 - Next stage captures the five audited live outputs, completes documentation and verifies clean packaging. Independent tests and the validation report remain with Claude.
+
+## Registry pacing adjustment · November 27, 2026
+
+The first example attempt received repeated upstream HTTP 429 responses late in the 100-record cursor chain. The API returned a typed failure without a chart. A direct 500-record projection probe returned HTTP 200, 1,297,490 bytes and a continuation cursor. The production default now uses 500-record pages, shares a 500 ms request interval across a process, and applies a shared backoff when the registry rate-limits. This changes no schema or completeness rule.
+
+Ruff, mypy and the endpoint smoke script passed. Six additional in-process HTTP transport checks passed for 429 recovery, 503 recovery, no retry after 400, disagreement with the initial total, the unique-study cap and the page cap.
