@@ -17,3 +17,12 @@ The commit for this milestone adds `backend/app/registry.py` and `backend/app/st
 - The production client retrieved all **7 records over 4 pages** for a quoted Pancreatic Cancer search with status RECRUITING and start years 1990–2005. The registry version matched before and after traversal.
 - OpenAI model metadata returned HTTP 200 for `gpt-4.1-mini`. The dated snapshot alias returned HTTP 404. No structured completion was attempted in this milestone.
 - Next stage adds deterministic tables, graphs and citation limits. Independent tests are still pending.
+
+## Analytics and provenance · November 27, 2026
+
+The analytics commit adds a shared dimension registry, tabular aggregation, two network variants, and bounded citation materialization. It keeps the frozen v1 HTTP and planner shapes. Chart rows align across comparison cohorts. The graph keeps the full-cohort weight for displayed nodes, reports exclusions, and retains complete evidence for every displayed relationship.
+
+- Ruff and mypy passed.
+- Seven in-process smoke cases matched manually calculated outputs for phase overlap, explicit-year zero fill, both site recruitment modes, cohort comparison, and both network variants.
+- Every tabular citation pointer in those cases resolved to its exact input value. The cases used synthetic records and did not verify the live query endpoint.
+- Next stage connects structured planning, query orchestration and request budgets. Independent tests remain pending.
