@@ -77,3 +77,29 @@ Outside a Git checkout, pass `--commit` with the running service's source revisi
 ## AI disclosure
 
 Codex assisted with implementation, documentation, and engineering checks. The application's OpenAI model is constrained to planning. The implementation separates that output from the computation, and validates chart and graph values against exact source fields. The included smoke checks and live citation replay are engineering checks. Claude's independent test suite and validation report remain pending.
+
+## TrialScope explorer
+
+The optional web interface starts with a labeled recorded example and can run questions against the backend. It shows the registry scope beside each chart, and its Data view offers keyboard access to the same exact source records.
+
+Use Node 24. With the API running on port 8000, start the explorer in a second terminal.
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Open [TrialScope](http://127.0.0.1:5173/). To point Vite at a different local API, start it with `TRIALS_API_URL=http://127.0.0.1:8767 npm run dev`. Recorded examples work with Vite alone. Live requests go through the backend proxy and use server-side credentials.
+
+```sh
+npm run generate
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npx playwright install chromium
+npm run test:browser
+```
+
+With a credentialed backend, set `TRIALS_LIVE=1` to include the live browser test. Set `PLAYWRIGHT_CHANNEL=chrome` to use an installed Chrome. See the [design brief](docs/DESIGN.md) and [frontend handoff](docs/frontend-handoff.md).

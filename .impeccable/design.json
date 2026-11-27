@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-27T23:46:29.566018+00:00",
+  "title": "TrialScope design",
+  "extensions": {
+    "shadows": [
+      {
+        "name": "evidence-drawer",
+        "value": "-10px 0 42px #17274429",
+        "purpose": "Separates the evidence drawer from the result."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-feedback",
+        "value": "160ms ease-out",
+        "purpose": "Subtle hover and disclosure transitions."
+      },
+      {
+        "name": "evidence-reveal",
+        "value": "190ms ease-out",
+        "purpose": "Reveals the source evidence drawer."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "520px"
+      },
+      {
+        "name": "single-column",
+        "value": "820px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Run live",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Submits the current question to the live backend.",
+      "html": "<button type=\"button\" class=\"primary\">Run live</button>",
+      "css": ".primary { min-height: 44px; padding: 7px 16px; border: 1px solid transparent; border-radius: 7px; background: #2844b9; color: white; font: 680 .875rem/1.25 sans-serif; } .primary:hover { background: #203797; } .primary:focus-visible { outline: 2px solid #2844b9; outline-offset: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "An editorial research workspace",
+    "overview": "Warm paper and fine rules frame the query, chart, and source evidence.",
+    "keyCharacteristics": [
+      "Self-hosted display and body typography",
+      "Cobalt for actions and data",
+      "Source scope alongside the result"
+    ],
+    "rules": [
+      {
+        "name": "Evidence from every value",
+        "body": "Put an accessible source action alongside each row, node, or edge.",
+        "section": "components"
+      }
+    ]
+  }
+}
