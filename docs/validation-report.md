@@ -29,7 +29,7 @@ The ambiguities A-1 to A-5 are now documented in `api-contract.md`, `data-semant
 | Production gates | ruff, mypy strict, smoke script and schema export pass; committed schemas unchanged |
 | Live registry | **5/5**, including the D-1 regression |
 | Planner evaluation, final code | **40/40** in one full run at 23:18 UTC ([raw](../backend/tests/evals/results/planner-eval-2026-11-27-after-fixes.json)), up from 35/40. Not every case is stable: dist-04 (compare vs aggregate for "interventional versus observational", never filed as a defect) passed only 3/6 in reruns, and a full run on an intermediate version of the guards scored 39/40 for that reason. An earlier intermediate full run is kept in `planner-eval-2026-11-27-intermediate.json` |
-| Committed examples | **Stale.** 02 and 04 still replay exactly; 01, 03 and 05 (drug cohorts and the sponsor–drug graph) were captured at `07e500d` under the old DRUG-only rule and no longer match the documented semantics. They must be regenerated from a committed revision with `scripts/run_examples.py` |
+| Committed examples | **Regenerated and 5/5 replayed.** Captured from service commit `c0f5ffe` on registry index 2026-11-27T10:00:05; the capture script's audit and my independent replay both passed, with 12,451 cited field values resolved and every count, node and edge recomputed by the oracle. With BIOLOGICAL included, example 01 rose from 633 to 850 eligible studies; 03 rose from 348 to 469 (pembrolizumab) and from 142 to 183 (nivolumab); the 05 graph rose from 293 to 372 edges (13 shown at weight ≥ 2). 02 and 04 have no drug filter and are unchanged in substance |
 
 ## Summary of the initial review
 

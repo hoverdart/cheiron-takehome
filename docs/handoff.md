@@ -72,7 +72,7 @@ Claude added the independent suite in `backend/tests/` and [the validation repor
 
 ## QA remediation · November 27, 2026
 
-At the candidate's request Claude fixed D-1 to D-6 in production code on `qa/independent-tests` (uncommitted), departing from the Codex-owns-production split. Changed files: `backend/app/{studies,dimensions,service,provider,planning}.py`, `scripts/check_smoke.py`, the four docs and README. Public schemas are unchanged.
+At the candidate's request Claude fixed D-1 to D-6 in production code on `qa/independent-tests` (commit `c0f5ffe`), departing from the Codex-owns-production split. Changed files: `backend/app/{studies,dimensions,service,provider,planning}.py`, `scripts/check_smoke.py`, the four docs and README. Public schemas are unchanged.
 
 - Offline suite reported 557 passed and 11 live skipped. Ruff, mypy, smoke and export passed. The mutation check detected 31/31, live registry tests passed 5/5, and the final planner evaluation scored 40/40 (dist-04 remains nondeterministic, 3/6 in reruns).
-- Blocker for submission: examples 01, 03 and 05 predate the BIOLOGICAL rule. Commit, start the service and rerun `scripts/run_examples.py`, then `RUN_LIVE_REGISTRY=1 uv run pytest -m live tests/live/test_examples_live.py`.
+- Examples regenerated from `c0f5ffe` with `PYTHONPATH=backend uv run --project backend --locked python scripts/run_examples.py` against a local uvicorn service: all five returned HTTP 200 and passed the capture audit. `RUN_LIVE_REGISTRY=1 uv run pytest -m live tests/live/` then passed 10/10, including all five independent example replays (12,451 field witnesses). Untouched and uncommitted: the pre-existing `.gitattributes` edit and the untracked root assignment files.
