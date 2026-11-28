@@ -178,7 +178,8 @@ def describe(
         )
     if any(cohort.coverage.filters.drug_name for cohort in cohorts):
         warnings.append(
-            "Drug eligibility requires a recorded DRUG name or alias among search candidates."
+            "Drug eligibility requires a recorded DRUG or BIOLOGICAL name or alias among search "
+            "candidates."
         )
     if omitted:
         warnings.append(
@@ -220,9 +221,13 @@ def describe(
             warnings.append(
                 "Co-occurrence alone cannot establish same-arm use or co-administration."
             )
-            return "Link two distinct recorded DRUG names that occur in the same study.", warnings
+            return (
+                "Link two distinct DRUG or BIOLOGICAL intervention names recorded in one study.",
+                warnings,
+            )
         return (
-            "Link each lead sponsor to the recorded DRUG names in its eligible studies.",
+            "Link each lead sponsor to the DRUG or BIOLOGICAL intervention names in its eligible "
+            "studies.",
             warnings,
         )
     if plan.dimension == "all":

@@ -7,6 +7,7 @@ from typing import Literal
 
 from .schemas.plan import Dimension, LocationMode
 from .studies import (
+    DRUG_TYPES,
     PHASE,
     SPONSOR,
     START,
@@ -73,7 +74,7 @@ def intervention_types(study: Study, mode: LocationMode) -> Iterable[Bucket]:
 
 def drug_names(study: Study, mode: LocationMode) -> Iterable[Bucket]:
     for entry in study.interventions:
-        if entry.kind == "DRUG" and entry.name:
+        if entry.kind in DRUG_TYPES and entry.name:
             yield named(entry.name, study.evidence((*entry.path, "type"), (*entry.path, "name")))
 
 

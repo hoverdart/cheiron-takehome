@@ -56,13 +56,16 @@ RAW = (
     fixture(3, "2022-12-31", [], [("Canada", RECRUITING)], "S2", ["Y"]),
 )
 
+# Unconstrained plans are refused before retrieval; condition membership is search-only.
+SCOPE = {"condition": "Synthetic condition"}
+
 PLANS: dict[str, dict[str, Any]] = {
     "Trend": {
         "operation": "aggregate",
         "dimension": "start_year",
         "filters": {"start_year": 2020, "end_year": 2022},
     },
-    "Phases": {"operation": "aggregate", "dimension": "phase"},
+    "Phases": {"operation": "aggregate", "dimension": "phase", "filters": SCOPE},
     "Compare": {
         "operation": "compare",
         "dimension": "phase",
@@ -80,16 +83,21 @@ PLANS: dict[str, dict[str, Any]] = {
         "operation": "aggregate",
         "dimension": "country",
         "location_mode": "recruiting_site",
+        "filters": SCOPE,
     },
-    "Sponsors": {"operation": "network", "network": "sponsor_drug"},
-    "Drugs": {"operation": "network", "network": "drug_drug"},
-    "Drugs in the same arm": {"operation": "network", "network": "drug_drug"},
+    "Sponsors": {"operation": "network", "network": "sponsor_drug", "filters": SCOPE},
+    "Drugs": {"operation": "network", "network": "drug_drug", "filters": SCOPE},
+    "Drugs in the same arm": {
+        "operation": "network",
+        "network": "drug_drug",
+        "filters": SCOPE,
+    },
     "Conflict": {
         "operation": "aggregate",
         "dimension": "phase",
         "filters": {"drug_name": "X"},
     },
-    "Repair": {"operation": "aggregate", "dimension": "phase"},
+    "Repair": {"operation": "aggregate", "dimension": "phase", "filters": SCOPE},
     "Unsupported": {
         "operation": "unsupported",
         "clarification": "Try counting studies.",

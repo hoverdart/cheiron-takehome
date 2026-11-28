@@ -25,6 +25,11 @@ INTERVENTIONS: Path = (*PROTOCOL, "armsInterventionsModule", "interventions")
 SPONSOR: Path = (*PROTOCOL, "sponsorCollaboratorsModule", "leadSponsor")
 LOCATIONS: Path = (*PROTOCOL, "contactsLocationsModule", "locations")
 
+# Registry submitters record many antibodies and other biologic drugs as BIOLOGICAL rather than
+# DRUG (e.g. pembrolizumab, nivolumab). Both types define drug identity; the cited `type` field
+# keeps the distinction visible in every citation.
+DRUG_TYPES = frozenset({"DRUG", "BIOLOGICAL"})
+
 PARTIAL_DATE = re.compile(r"[0-9]{4}(?:-[0-9]{2}(?:-[0-9]{2})?)?")
 
 
@@ -227,7 +232,7 @@ def eligibility(
         target = name_key(filters.drug_name)
         drug_paths: list[Path] = []
         for entry in study.interventions:
-            if entry.kind != "DRUG":
+            if entry.kind not in DRUG_TYPES:
                 continue
             if entry.name and name_key(entry.name) == target:
                 drug_paths.extend([(*entry.path, "name"), (*entry.path, "type")])

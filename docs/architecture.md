@@ -13,7 +13,7 @@ flowchart LR
     G --> H[Validated visualization and citations]
 ```
 
-- **One provider and one repair.** A second model call can repair a malformed plan. Registry strings remain outside the prompt. Filter conflicts ask for clarification before retrieval. The provider exposes no tools.
+- **One provider and one repair.** A second model call can repair a malformed plan, with feedback that names the failing fields but never repeats candidate text. Registry strings and structured filter values remain outside the prompt; the model sees only which structured fields were supplied. Filter conflicts, unscoped plans, non-start date bases and combination wording are refused deterministically before retrieval. The provider exposes no tools.
 - **Registry search before local eligibility.** Quoted phrases discover candidates. Typed date and study-type parameters help constrain retrieval. Local eligibility checks apply exact record predicates and preserve their source evidence.
 - **Full pagination and projected evidence.** Select the fields needed for analytics and retain exact values from that response. Keep citations inline for portability and apply an explicit size budget.
 - **Shared counting.** Dimensions supply evidence-backed buckets. A single accumulator counts distinct IDs per bucket and handles comparison cohorts. Graphs accumulate distinct IDs per node and relationship.
@@ -30,7 +30,7 @@ The service shares separate async HTTP pools for model and registry traffic. Cli
 | Execution | 60 seconds, 4 concurrent queries per server process |
 | Planner | 2,048 output tokens per call, 128 KiB response, at most two calls |
 | Registry per cohort | 500 records per page, 50 pages, 5,000 unique studies, 4 MiB per page, 12 MiB total |
-| Registry across cohorts | 7,500 candidate studies summed over up to three cohorts |
+| Registry across cohorts | 7,500 candidate studies summed over up to three cohorts; cohorts sharing one cached search each count its total |
 | Computation | 100,000 study-to-bucket memberships and 2,000 displayed table rows |
 | Network | 24 distinct drugs per study, 40 displayed nodes, 80 displayed edges |
 | Output | 6 MiB for serialized citations, 8 MiB for the complete response |

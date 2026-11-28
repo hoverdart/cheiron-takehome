@@ -8,7 +8,7 @@
 
 | Field in filters | Type and meaning |
 | --- | --- |
-| `drug_name` | Optional plain name, up to 200 characters. Registry intervention search, then exact normalized DRUG name or recorded alias. |
+| `drug_name` | Optional plain name, up to 200 characters. Registry intervention search, then exact normalized name or recorded alias of a `DRUG` or `BIOLOGICAL` intervention. |
 | `condition` | Optional plain name, up to 200 characters. ClinicalTrials.gov condition search. |
 | `sponsor` | Optional plain name, up to 200 characters. Exact normalized lead sponsor after registry sponsor search. |
 | `country` | Optional plain name, up to 200 characters. Exact normalized registry site country. |
@@ -16,7 +16,7 @@
 | `start_year`, `end_year` | Optional inclusive integer bounds in 1900–2100 for recorded study start year. |
 | `study_type` | Optional `INTERVENTIONAL`, `OBSERVATIONAL` or `EXPANDED_ACCESS`. |
 
-Structured and question filters intersect. Scalar conflicts, nonoverlapping enum sets and empty date intersections produce `AMBIGUOUS_QUERY`. Global filters also apply to each comparison cohort. Plain names exclude unsupported search punctuation, including double quotes, backslashes, wildcards, braces and brackets.
+Structured and question filters intersect. Scalar conflicts, nonoverlapping enum sets and empty date intersections produce `AMBIGUOUS_QUERY`. A plan with no cohort constraint also produces `AMBIGUOUS_QUERY` before retrieval. A phase, status, study-type or lead-sponsor filter does not count when the plan groups by that same field (for example phase cohorts compared by phase). A year grouping requested on completion, posting, registration or results dates produces `UNSUPPORTED_QUERY`, because year bins use the recorded start date. Drug–drug requests worded as same-arm, administered-together or combination questions produce `AMBIGUOUS_QUERY`, offering study-level co-occurrence instead. Global filters also apply to each comparison cohort. Plain names exclude unsupported search punctuation, including double quotes, backslashes, wildcards, braces and brackets.
 
 ## Response
 
@@ -45,12 +45,12 @@ Errors use `{"error":{"code":…,"message":…,"request_id":…,"clarification":
 
 ## Implementation handoff
 
-The planner protocol receives the typed request, a UTC reference year and nullable repair feedback. Its candidate is validated against `Plan` and semantic rules before retrieval. The registry protocol returns complete raw projected study objects, page count and first-page total, or raises a typed service error. Inject either boundary using `app.main.create_app(planner=…, registry=…)`. External callers use the natural-language endpoint.
+The planner protocol receives the typed request, a UTC reference year and nullable repair feedback. The OpenAI adapter sends the model the question text and only the *names* of supplied structured filters, never their values, so the model cannot substitute a structured value for one stated in the question; deterministic intersection then detects real conflicts. Repair feedback names failing plan fields and rules without echoing candidate values. Its candidate is validated against `Plan` and semantic rules before retrieval. The registry protocol returns complete raw projected study objects, page count and first-page total, or raises a typed service error. Inject either boundary using `app.main.create_app(planner=…, registry=…)`. External callers use the natural-language endpoint.
 
 ## Planner shape and default ordering
 
 The planner emits `plan_version="1"` and `metric="distinct_study_count"`. Aggregate plans choose one `dimension`. Compare plans also give two or three distinct labeled cohort definitions. Network plans select `sponsor_drug` or `drug_drug` and may set `min_edge_weight` from 1–100. The default threshold is 1. Each plan can apply shared filters. Plans that need clarification or request unsupported analysis produce a typed error before retrieval.
 
-Time series sort by ascending year. Country tables default to descending study count. Other tables default to ascending category, with standard ordinal phase ordering. An explicit `limit` from 1–100 restricts displayed table categories after aggregation. Time series and networks have separate display rules and do not accept that limit.
+Time series sort by ascending year. Country tables default to descending study count. Other tables default to ascending category key, with standard ordinal phase ordering and `Unknown` last. `count_desc` ties keep that ascending order. An explicit `limit` from 1–100 restricts displayed table categories after aggregation. Time series and networks have separate display rules and do not accept that limit.
 
-`meta.cohorts[].studies_fetched` includes repeated records on the cursor chain. `registry_total` and `unique_studies` count unique search matches before local eligibility checks. `eligible_studies` counts the surviving candidates. `missing_dimension` counts eligible studies with no extractable bucket or graph relationship. See [budgets and retry rules](architecture.md#operational-limits).
+`meta.cohorts[].studies_fetched` includes repeated records on the cursor chain. `registry_total` and `unique_studies` count unique search matches before local eligibility checks. `eligible_studies` counts the surviving candidates. `missing_dimension` counts eligible studies with no extractable bucket or graph relationship. Studies shown in an `Unknown` row (missing phase, sponsor, sponsor class, status or study type) are included in this count. See [budgets and retry rules](architecture.md#operational-limits).

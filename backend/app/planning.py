@@ -8,14 +8,35 @@ from pydantic import ValidationError
 
 from .errors import ServiceError
 from .interfaces import Planner
-from .schemas.plan import Plan, SortOrder
+from .schemas.plan import CohortPlan, Plan, SortOrder
 from .schemas.request import Filters, QueryRequest
 from .studies import name_key
 
+# Study-level co-occurrence cannot answer these, whatever plan the model proposes.
 COMBINATION_REQUEST = re.compile(
     r"\b(?:same (?:trial |study |treatment )?arm|co[- ]?administ\w*|administered together|"
+    r"(?:given|taken|used|prescribed|dosed) together|co[- ]?prescri\w*|concomitant\w*|"
+    r"in combination|combined with|drug combinations?|"
+    r"combinations? of (?:drugs|agents|therap(?:y|ies))|"
     r"combination (?:stud(?:y|ies)|trials?|regimens?|treatments?|therap(?:y|ies)))\b",
     re.IGNORECASE,
+)
+# Year bins use the recorded start date only. A question about another date basis must not be
+# answered with start years, so it is refused unless it also explicitly mentions starting.
+OTHER_DATE_BASIS = re.compile(
+    r"\b(?:complet\w*|finish\w*|ended|end(?:ing)? dates?|(?:first )?posted|posting|"
+    r"registered|registration|submitted|submission|results? (?:posted|reported))\b",
+    re.IGNORECASE,
+)
+START_REQUEST = re.compile(
+    r"\b(?:start\w*|began|begin\w*|launch\w*|initiat\w*|commenc\w*)\b", re.IGNORECASE
+)
+# Field names that may appear in repair feedback. Anything else (an invented key) is masked so
+# model- or user-controlled text is never echoed back into the prompt.
+KNOWN_FIELDS = (
+    frozenset(Plan.model_fields)
+    | frozenset(CohortPlan.model_fields)
+    | frozenset(Filters.model_fields)
 )
 
 
@@ -35,6 +56,36 @@ class ResolvedPlan:
     plan: Plan
     cohorts: tuple[ResolvedCohort, ...]
     sort: SortOrder | None
+
+
+# A filter that fixes the very bucket being counted (e.g. phase cohorts compared by phase) does not
+# say which studies to count, so it is ignored when checking that a plan has a scope. Year ranges,
+# countries and drugs are not listed: their breakdowns still show other years, co-located
+# countries or co-studied drugs, so they define a meaningful cohort.
+DIMENSION_FILTERS: dict[str, tuple[str, ...]] = {
+    "phase": ("phases",),
+    "lead_sponsor": ("sponsor",),
+    "overall_status": ("statuses",),
+    "study_type": ("study_type",),
+}
+
+
+def unscoped(filters: Filters, dimension: str | None) -> bool:
+    """True when the only constraints on a cohort restate the dimension being counted."""
+    ignored = set(DIMENSION_FILTERS.get(dimension or "", ()))
+    return filters.model_dump(exclude=ignored) == Filters().model_dump(exclude=ignored)
+
+
+def validation_feedback(error: ValidationError) -> str:
+    """Name each failing field and rule without repeating the candidate's values."""
+    problems = set()
+    for item in error.errors(include_input=False, include_url=False, include_context=False):
+        parts = [
+            str(part) if isinstance(part, int) or part in KNOWN_FIELDS else "<unknown field>"
+            for part in item["loc"]
+        ]
+        problems.add(f"{'.'.join(parts) or 'plan'}: {item['msg']}")
+    return "Fix these plan fields: " + "; ".join(sorted(problems)[:8])
 
 
 def conflict(field: str) -> ServiceError:
@@ -126,7 +177,8 @@ def resolve_plan(request: QueryRequest, plan: Plan) -> ResolvedPlan:
             or plan.cohorts
         ):
             raise InvalidPlan(
-                "Network plans specify a network kind and one cohort, with no table options."
+                "Network plans need a network kind and must leave dimension, sort and limit null "
+                "and cohorts empty."
             )
         if plan.network == "drug_drug" and COMBINATION_REQUEST.search(request.query):
             raise ServiceError(
@@ -136,13 +188,26 @@ def resolve_plan(request: QueryRequest, plan: Plan) -> ResolvedPlan:
                 "Would you like a study-level drug co-occurrence graph?",
             )
     elif plan.dimension is None or plan.network is not None or plan.min_edge_weight is not None:
-        raise InvalidPlan("Table plans specify a dimension and no network options.")
+        raise InvalidPlan(
+            "Table plans need a dimension and must leave network and min_edge_weight null."
+        )
     if plan.operation == "compare" and not 2 <= len(plan.cohorts) <= 3:
         raise InvalidPlan("Compare plans require two or three cohort definitions.")
     if plan.operation != "compare" and plan.cohorts:
         raise InvalidPlan("Only comparison plans can specify a cohort list.")
     if plan.dimension == "start_year" and (plan.limit is not None or plan.sort == "count_desc"):
         raise InvalidPlan("Time series use chronological order and do not accept a category limit.")
+    if (
+        plan.dimension == "start_year"
+        and OTHER_DATE_BASIS.search(request.query)
+        and not START_REQUEST.search(request.query)
+    ):
+        raise ServiceError(
+            422,
+            "UNSUPPORTED_QUERY",
+            "Only recorded study start dates can be grouped by year.",
+            "Would you like the number of studies starting each year instead?",
+        )
 
     shared = merge_filters(request.filters, plan.filters)
     cohorts = (
@@ -153,6 +218,14 @@ def resolve_plan(request: QueryRequest, plan: Plan) -> ResolvedPlan:
         if plan.cohorts
         else (ResolvedCohort("c1", "Eligible studies", shared),)
     )
+    if all(unscoped(cohort.filters, plan.dimension) for cohort in cohorts):
+        # An unscoped plan would scan the whole registry; ask instead of guessing a scope.
+        raise ServiceError(
+            422,
+            "AMBIGUOUS_QUERY",
+            "The question does not say which studies to count.",
+            "Which condition, drug, sponsor, country or other filter should define the studies?",
+        )
     if len({name_key(cohort.label) for cohort in cohorts}) != len(cohorts):
         raise InvalidPlan("Comparison cohort labels must be distinct.")
     if len({filter_identity(cohort.filters) for cohort in cohorts}) != len(cohorts):
@@ -171,10 +244,8 @@ async def make_plan(request: QueryRequest, planner: Planner, reference_year: int
         try:
             plan = Plan.model_validate(candidate)
             return resolve_plan(request, plan)
-        except ValidationError:
-            repair = (
-                "Use valid plan field types and bounds. The previous candidate failed validation."
-            )
+        except ValidationError as error:
+            repair = validation_feedback(error)
         except InvalidPlan as error:
             repair = str(error)
     raise ServiceError(

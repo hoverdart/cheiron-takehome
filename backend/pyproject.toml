@@ -24,3 +24,12 @@ select = ["E", "F", "I", "B", "UP"]
 python_version = "3.12"
 strict = true
 files = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+markers = [
+    "live: opt-in checks against the public ClinicalTrials.gov API (RUN_LIVE_REGISTRY=1)",
+    "live_llm: opt-in real planner evaluation that calls the configured model (RUN_LIVE_PLANNER=1)",
+]

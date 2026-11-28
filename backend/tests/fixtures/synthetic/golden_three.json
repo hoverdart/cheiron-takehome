@@ -1,0 +1,71 @@
+{
+  "_provenance": "SYNTHETIC. Hand-written for the independent golden test in IMPLEMENTATION_PLAN.md section 7. Not real trials. NCT IDs use the valid format with a 9000000x placeholder range. Shape follows the verified v2 projection in docs/data-semantics.md.",
+  "studies": [
+    {
+      "protocolSection": {
+        "identificationModule": {"nctId": "NCT90000001", "briefTitle": "Synthetic golden study A"},
+        "statusModule": {
+          "overallStatus": "RECRUITING",
+          "startDateStruct": {"date": "2020-03-15", "type": "ACTUAL"}
+        },
+        "sponsorCollaboratorsModule": {"leadSponsor": {"name": "Sponsor One", "class": "INDUSTRY"}},
+        "conditionsModule": {"conditions": ["Synthetic Condition"]},
+        "designModule": {"studyType": "INTERVENTIONAL", "phases": ["PHASE1", "PHASE2"]},
+        "armsInterventionsModule": {
+          "interventions": [
+            {"type": "DRUG", "name": "Drug X", "armGroupLabels": ["Arm 1"]},
+            {"type": "DRUG", "name": "Drug Y", "armGroupLabels": ["Arm 2"]},
+            {"type": "DRUG", "name": "Drug X", "armGroupLabels": ["Arm 2"]}
+          ]
+        },
+        "contactsLocationsModule": {
+          "locations": [
+            {"status": "RECRUITING", "country": "United States"},
+            {"status": "RECRUITING", "country": "United States"},
+            {"status": "RECRUITING", "country": "Canada"}
+          ]
+        }
+      }
+    },
+    {
+      "protocolSection": {
+        "identificationModule": {"nctId": "NCT90000002", "briefTitle": "Synthetic golden study B"},
+        "statusModule": {
+          "overallStatus": "RECRUITING",
+          "startDateStruct": {"date": "2020-07", "type": "ESTIMATED"}
+        },
+        "sponsorCollaboratorsModule": {"leadSponsor": {"name": "Sponsor One", "class": "INDUSTRY"}},
+        "conditionsModule": {"conditions": ["Synthetic Condition"]},
+        "designModule": {"studyType": "INTERVENTIONAL", "phases": ["PHASE2"]},
+        "armsInterventionsModule": {
+          "interventions": [
+            {"type": "DRUG", "name": "Drug X", "armGroupLabels": ["Arm A"]},
+            {"type": "DRUG", "name": "Drug Z", "armGroupLabels": ["Arm A"]},
+            {"type": "PROCEDURE", "name": "Procedure W", "armGroupLabels": ["Arm A"]}
+          ]
+        },
+        "contactsLocationsModule": {
+          "locations": [{"status": "RECRUITING", "country": "United States"}]
+        }
+      }
+    },
+    {
+      "protocolSection": {
+        "identificationModule": {"nctId": "NCT90000003", "briefTitle": "Synthetic golden study C"},
+        "statusModule": {
+          "overallStatus": "RECRUITING",
+          "startDateStruct": {"date": "2022-01-10"}
+        },
+        "sponsorCollaboratorsModule": {"leadSponsor": {"name": "Sponsor Two", "class": "OTHER"}},
+        "conditionsModule": {"conditions": ["Synthetic Condition"]},
+        "designModule": {"studyType": "INTERVENTIONAL"},
+        "armsInterventionsModule": {
+          "interventions": [{"type": "DRUG", "name": "Drug Y", "armGroupLabels": ["Only arm"]}]
+        },
+        "contactsLocationsModule": {
+          "locations": [{"status": "NOT_YET_RECRUITING", "country": "Canada"}]
+        }
+      }
+    }
+  ]
+}

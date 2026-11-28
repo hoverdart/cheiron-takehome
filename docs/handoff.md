@@ -60,3 +60,19 @@ The manifest and five JSON pairs were captured against service commit `07e500d` 
 ## Clean checkout gate · November 27, 2026
 
 A local `git clone --no-local` of `826b7c2` installed the locked backend with Python 3.12.13. The README formatting, lint, type, smoke and schema export commands all passed. Both regenerated schemas matched the committed artifacts. All five example pairs passed schema and completeness checks, and response byte lengths and SHA-256 hashes matched the manifest. The checkout stayed clean. `pytest -q` exited 5 with no tests collected because the independent suite was absent. The independently owned test gate remains open.
+
+## Independent QA · November 27, 2026
+
+Claude added the independent suite in `backend/tests/` and [the validation report](validation-report.md) on branch `qa/independent-tests`, against production commit `58c5e49`. The only shared-file change is a `[tool.pytest.ini_options]` block in `backend/pyproject.toml`; no production code changed.
+
+- `cd backend && env -u OPENAI_API_KEY uv run --locked pytest` reported 523 passed and 11 opt-in live tests skipped, with sockets blocked for offline tests. Branch coverage of `app` was 97%. All 24 injected mutants were detected.
+- `RUN_LIVE_REGISTRY=1 uv run --locked pytest -m live tests/live` passed 5 registry tests and replayed all 5 examples independently. That covered 10,450 field witnesses, with every displayed value recomputed by the test oracle.
+- The `gpt-4.1-mini` planner evaluation scored 35/40 on held-out cases. Raw output is in `backend/tests/evals/results/`.
+- Open defects for Codex: D-1 DRUG-only identity excludes `BIOLOGICAL` (contract change proposed), D-2 the model can drop a question/structured conflict, and D-3 to D-6 are low-severity planner and guard issues. See the report for repros and proposed fixes. The README's "Claude's independent test suite and validation report remain pending" line is now stale.
+
+## QA remediation · November 27, 2026
+
+At the candidate's request Claude fixed D-1 to D-6 in production code on `qa/independent-tests` (uncommitted), departing from the Codex-owns-production split. Changed files: `backend/app/{studies,dimensions,service,provider,planning}.py`, `scripts/check_smoke.py`, the four docs and README. Public schemas are unchanged.
+
+- Offline suite reported 557 passed and 11 live skipped. Ruff, mypy, smoke and export passed. The mutation check detected 31/31, live registry tests passed 5/5, and the final planner evaluation scored 40/40 (dist-04 remains nondeterministic, 3/6 in reruns).
+- Blocker for submission: examples 01, 03 and 05 predate the BIOLOGICAL rule. Commit, start the service and rerun `scripts/run_examples.py`, then `RUN_LIVE_REGISTRY=1 uv run pytest -m live tests/live/test_examples_live.py`.
